@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kahve Dükkanı Yönetim Paneli</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-mug-hot"></i>
+                    <h2>777 Coffee</h2>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="active" data-page="dashboard"><a href="#"><i class="fa-solid fa-border-all"></i> Dashboard</a></li>
+                    <li data-page="siparisler"><a href="#"><i class="fa-solid fa-receipt"></i> Siparişler</a></li>
+                    <li data-page="urunler"><a href="#"><i class="fa-solid fa-box-open"></i> Ürünler & Kategori</a></li>
+                    <li data-page="musteriler"><a href="#"><i class="fa-solid fa-users"></i> Müşteriler</a></li>
+                    <li data-page="calisanlar"><a href="#"><i class="fa-solid fa-id-badge"></i> Çalışanlar</a></li>
+                    <li data-page="stok"><a href="#"><i class="fa-solid fa-warehouse"></i> Stok Takibi</a></li>
+                    <li data-page="tedarikciler"><a href="#"><i class="fa-solid fa-truck"></i> Tedarikçiler</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Çıkış Yap</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="search-bar">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" placeholder="Sipariş, ürün veya müşteri ara...">
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn notification-btn">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="badge">3</span>
+                    </button>
+                    <div class="user-profile">
+                        <img src="https://ui-avatars.com/api/?name=Zeynep+Arslan&background=5C3A21&color=fff"
+                            alt="User Avatar">
+                        <div class="user-info">
+                            <span class="user-name">Zeynep Arslan</span>
+                            <span class="user-role">Müdür</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ===================== DASHBOARD PAGE ===================== -->
+            <div class="page-content dashboard-content" id="page-dashboard">
+                <div class="welcome-banner">
+                    <div>
+                        <h1>Günaydın, Zeynep! 👋</h1>
+                        <p>İşte bugünkü kahve dükkanı özetin. Satışlar harika gidiyor!</p>
+                    </div>
+                    <button class="primary-btn"><i class="fa-solid fa-plus"></i> Yeni Sipariş</button>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card clickable-card">
+                        <div class="stat-icon espresso"><i class="fa-solid fa-money-bill-trend-up"></i></div>
+                        <div class="stat-details">
+                            <h3>Günlük Ciro</h3>
+                            <p class="stat-value">₺3,450.00</p>
+                            <span class="trend positive"><i class="fa-solid fa-arrow-trend-up"></i> +12.5%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card clickable-card">
+                        <div class="stat-icon latte"><i class="fa-solid fa-mug-saucer"></i></div>
+                        <div class="stat-details">
+                            <h3>Siparişler</h3>
+                            <p class="stat-value">124</p>
+                            <span class="trend positive"><i class="fa-solid fa-arrow-trend-up"></i> +5.2%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card clickable-card">
+                        <div class="stat-icon mocha"><i class="fa-solid fa-users"></i></div>
+                        <div class="stat-details">
+                            <h3>Yeni Müşteri</h3>
+                            <p class="stat-value">18</p>
+                            <span class="trend negative"><i class="fa-solid fa-arrow-trend-down"></i> -2.1%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card alert-card clickable-card">
+                        <div class="stat-icon alert"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <div class="stat-details">
+                            <h3>Düşük Stok</h3>
+                            <p class="stat-value">3 Ürün</p>
+                            <span class="trend neutral">Tedarikçi uyarısı</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Grid Layout -->
+                <div class="main-grid">
+                    <!-- Recent Orders -->
+                    <div class="card recent-orders">
+                        <div class="card-header">
+                            <h2>Son Siparişler</h2>
+                            <a href="#" class="view-all" data-goto="siparisler">Tümünü Gör</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="orders-table" class="interactive-table">
+                                <thead>
+                                    <tr>
+                                        <th>Sipariş ID</th>
+                                        <th>Müşteri</th>
+                                        <th>Tutar</th>
+                                        <th>Ödeme</th>
+                                        <th>Durum</th>
+                                        <th>İşlem</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Low Stock Alert -->
+                    <div class="card low-stock">
+                        <div class="card-header">
+                            <h2>Stok Uyarıları</h2>
+                        </div>
+                        <ul class="stock-list interactive-list" id="stock-list">
+                            <!-- Populated by JS -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================== SİPARİŞLER PAGE ===================== -->
+            <div class="page-content dashboard-content" id="page-siparisler" style="display:none;">
+                <div class="welcome-banner">
+                    <div>
+                        <h1><i class="fa-solid fa-receipt"></i> Siparişler</h1>
+                        <p>Tüm siparişleri buradan yönetebilirsiniz.</p>
+                    </div>
+                    <button class="primary-btn"><i class="fa-solid fa-plus"></i> Yeni Sipariş</button>
+                </div>
+                <div class="card" style="padding: 0;">
+                    <div class="card-header" style="padding: 20px 24px;">
+                        <h2>Tüm Siparişler</h2>
+                        <div style="display:flex;gap:10px;">
+                            <select class="filter-select">
+                                <option>Tüm Durumlar</option>
+                                <option>Onaylandı</option>
+                                <option>Bekliyor</option>
+                                <option>İptal</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="orders-table-full" class="interactive-table">
+                            <thead>
+                                <tr>
+                                    <th>Sipariş ID</th>
+                                    <th>Müşteri</th>
+                                    <th>Tutar</th>
+                                    <th>Ödeme</th>
+                                    <th>Durum</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-full-body">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================== ÜRÜNLER PAGE ===================== -->
+            <div class="page-content dashboard-content" id="page-urunler" style="display:none;">
+                <div class="welcome-banner">
+                    <div>
+                        <h1><i class="fa-solid fa-box-open"></i> Ürünler & Kategori</h1>
+                        <p>Menü ürünlerini ve kategorilerini yönetin.</p>
+                    </div>
+                    <button class="primary-btn"><i class="fa-solid fa-plus"></i> Yeni Ürün</button>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon espresso"><i class="fa-solid fa-mug-hot"></i></div>
+                        <div class="stat-details"><h3>Sıcak İçecekler</h3><p class="stat-value">12</p><span class="trend positive">ürün</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon latte"><i class="fa-solid fa-glass-water"></i></div>
+                        <div class="stat-details"><h3>Soğuk İçecekler</h3><p class="stat-value">8</p><span class="trend positive">ürün</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon mocha"><i class="fa-solid fa-cake-candles"></i></div>
+                        <div class="stat-details"><h3>Tatlılar</h3><p class="stat-value">10</p><span class="trend positive">ürün</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon alert"><i class="fa-solid fa-cookie"></i></div>
+                        <div class="stat-details"><h3>Atıştırmalıklar</h3><p class="stat-value">6</p><span class="trend positive">ürün</span></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2>Ürün Listesi</h2></div>
+                    <div class="table-responsive">
+                        <table class="interactive-table">
+                            <thead><tr><th>Ürün Adı</th><th>Kategori</th><th>Fiyat</th><th>Stok</th><th>Durum</th></tr></thead>
+                            <tbody id="products-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================== MÜŞTERİLER PAGE ===================== -->
+            <div class="page-content dashboard-content" id="page-musteriler" style="display:none;">
+                <div class="welcome-banner">
+                    <div>
+                        <h1><i class="fa-solid fa-users"></i> Müşteriler</h1>
+                        <p>Kayıtlı müşterileri görüntüleyin ve yönetin.</p>
+                    </div>
+                    <button class="primary-btn"><i class="fa-solid fa-plus"></i> Yeni Müşteri</button>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2>Müşteri Listesi</h2></div>
+                    <div class="table-responsive">
+                        <table class="interactive-table">
+                            <thead><tr><th>Müşteri</th><th>E-posta</th><th>Telefon</th><th>Toplam Sipariş</th><th>Toplam Harcama</th></tr></thead>
+                            <tbody id="customers-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================== ÇALIŞANLAR PAGE ===================== -->
+            <div class="page-content dashboard-content" id="page-calisanlar" style="display:none;">
+                <div class="welcome-banner">
+                    <div>
+                        <h1><i class="fa-solid fa-id-badge"></i> Çalışanlar</h1>
+                        <p>Çalışan bilgilerini ve vardiyaları yönetin.</p>
+                    </div>
+                    <button class="primary-btn"><i class="fa-solid fa-plus"></i> Yeni Çalışan</button>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2>Çalışan Listesi</h2></div>
+                    <div class="table-responsive">
+                        <table class="interactive-table">
+                            <thead><tr><th>Ad Soyad</th><th>Pozisyon</th><th>Telefon</th><th>Maaş</th><th>Vardiya</th></tr></thead>
+                            <tbody id="employees-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================== STOK TAKİBİ PAGE ===================== -->
+            <div class="page-content dashboard-content" id="page-stok" style="display:none;">
+                <div class="welcome-banner">
+                    <div>
+                        <h1><i class="fa-solid fa-warehouse"></i> Stok Takibi</h1>
+                        <p>Malzeme ve ürün stoklarını takip edin.</p>
+                    </div>
+                    <button class="primary-btn"><i class="fa-solid fa-plus"></i> Stok Ekle</button>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2>Stok Durumu</h2></div>
+                    <div class="table-responsive">
+                        <table class="interactive-table">
+                            <thead><tr><th>Ürün/Malzeme</th><th>Kategori</th><th>Mevcut Stok</th><th>Min. Stok</th><th>Durum</th></tr></thead>
+                            <tbody id="stock-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================== TEDARİKÇİLER PAGE ===================== -->
+            <div class="page-content dashboard-content" id="page-tedarikciler" style="display:none;">
+                <div class="welcome-banner">
+                    <div>
+                        <h1><i class="fa-solid fa-truck"></i> Tedarikçiler</h1>
+                        <p>Tedarikçi bilgilerini ve siparişleri yönetin.</p>
+                    </div>
+                    <button class="primary-btn"><i class="fa-solid fa-plus"></i> Yeni Tedarikçi</button>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h2>Tedarikçi Listesi</h2></div>
+                    <div class="table-responsive">
+                        <table class="interactive-table">
+                            <thead><tr><th>Tedarikçi Adı</th><th>Yetkili Kişi</th><th>Telefon</th><th>E-posta</th><th>Son Sipariş</th></tr></thead>
+                            <tbody id="suppliers-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="app.js?v=2"></script>
+</body>
+
+</html>

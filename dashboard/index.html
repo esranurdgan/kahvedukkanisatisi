@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>777 Coffee Admin | Kahve Dükkanı Yönetim</title>
+    <!-- Modern Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Tabler Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+    <!-- Local CSS -->
+    <link rel="stylesheet" href="css/styles.css?v=3">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="ti ti-coffee"></i>
+                    <span>777 Coffee<strong>Admin</strong></span>
+                </div>
+                <button class="mobile-toggle" id="sidebar-toggle">
+                    <i class="ti ti-menu-2"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-group">
+                    <span class="nav-label">Ana Menü</span>
+                    <a href="#" class="nav-item active" data-target="panel-secenekleri">
+                        <i class="ti ti-layout-dashboard"></i>
+                        <span>Panel Seçenekleri</span>
+                    </a>
+                    <a href="#" class="nav-item" data-target="satislar">
+                        <i class="ti ti-receipt"></i>
+                        <span>Satışlar & Siparişler</span>
+                    </a>
+                    <a href="#" class="nav-item" data-target="musteriler">
+                        <i class="ti ti-users"></i>
+                        <span>Müşteriler</span>
+                    </a>
+                </div>
+
+                <div class="nav-group">
+                    <span class="nav-label">Yönetim</span>
+                    <a href="#" class="nav-item" data-target="stok">
+                        <i class="ti ti-packages"></i>
+                        <span>Stok & Ürünler</span>
+                        <span class="badge warning">Kritik: 2</span>
+                    </a>
+                    <a href="#" class="nav-item" data-target="personel">
+                        <i class="ti ti-user-star"></i>
+                        <span>Personel (Çalışanlar)</span>
+                    </a>
+                    <a href="#" class="nav-item" data-target="tedarikciler">
+                        <i class="ti ti-truck"></i>
+                        <span>Tedarikçiler</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-block">
+                    <div class="user-avatar">
+                        <img src="https://ui-avatars.com/api/?name=Esranur+Dogan&background=4F46E5&color=fff" alt="User Avatar">
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">Esranur Doğan</span>
+                        <span class="user-role">Müdür</span>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="localStorage.removeItem('loggedInUser'); window.location.href='giris.html';" title="Çıkış Yap">
+                    <i class="ti ti-logout"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="search-bar">
+                    <i class="ti ti-search"></i>
+                    <input type="text" id="global-search" placeholder="Sipariş, ürün veya müşteri ara..." autocomplete="off">
+                    <div id="search-suggestions" class="search-suggestions">
+                        <!-- Suggestions will be injected here via JS -->
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="action-btn theme-toggle" id="theme-toggle">
+                        <i class="ti ti-moon"></i>
+                    </button>
+                    <div style="position: relative;">
+                        <button class="action-btn notifications" id="notification-btn" onclick="document.getElementById('notifications-dropdown').classList.toggle('active')">
+                            <i class="ti ti-bell"></i>
+                            <span class="notification-badge"></span>
+                        </button>
+                        <div id="notifications-dropdown" class="search-suggestions" style="left: auto; right: 0; width: 320px;">
+                            <div style="padding:16px; border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
+                                <h3 style="font-size:14px; margin:0;">Bildirimler</h3>
+                                <button class="btn-text" style="font-size:12px; font-weight:normal;" onclick="document.getElementById('notifications-dropdown').classList.remove('active')">Kapat</button>
+                            </div>
+                            <div id="notifications-list">
+                                <div class="suggestion-item" onclick="window.navigateTo('stok'); document.getElementById('notifications-dropdown').classList.remove('active')">
+                                    <div class="suggestion-icon" style="background:var(--danger-bg); color:var(--danger);"><i class="ti ti-alert-triangle"></i></div>
+                                    <div class="suggestion-content">
+                                        <div class="suggestion-title">Cheesecake (2 Adet)</div>
+                                        <div class="suggestion-subtitle">Kritik stok uyarısı.</div>
+                                    </div>
+                                </div>
+                                <div class="suggestion-item" onclick="window.navigateTo('stok'); document.getElementById('notifications-dropdown').classList.remove('active')">
+                                    <div class="suggestion-icon" style="background:var(--warning-bg); color:var(--warning);"><i class="ti ti-alert-circle"></i></div>
+                                    <div class="suggestion-content">
+                                        <div class="suggestion-title">Çikolatalı Kek (3 Adet)</div>
+                                        <div class="suggestion-subtitle">Stok sınırına yaklaşıyor.</div>
+                                    </div>
+                                </div>
+                                <div class="suggestion-item" onclick="window.navigateTo('satislar'); document.getElementById('notifications-dropdown').classList.remove('active')">
+                                    <div class="suggestion-icon" style="background:var(--success-bg); color:var(--success);"><i class="ti ti-check"></i></div>
+                                    <div class="suggestion-content">
+                                        <div class="suggestion-title">Havale Bekleniyor</div>
+                                        <div class="suggestion-subtitle">Umut Alper siparişi (#1045)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="action-btn new-order-btn" onclick="document.getElementById('new-supply-order-modal').classList.add('active')">
+                        <i class="ti ti-package"></i>
+                        Tedarik Siparişi
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Overview Panel -->
+            <div id="panel-secenekleri" class="content-section dashboard-content active">
+                <div class="page-title">
+                    <h1>Genel Bakış</h1>
+                    <p class="date-display" id="current-date">Pazartesi, 16 Mart 2026</p>
+                </div>
+
+                <!-- Stats Cards Grid -->
+                <div class="stats-grid">
+                    <!-- Stat Card 1 -->
+                    <div class="stat-card primary-gradient">
+                        <div class="stat-icon">
+                            <i class="ti ti-coin"></i>
+                        </div>
+                        <div class="stat-details">
+                            <span class="stat-title">Günlük Ciro</span>
+                            <h3 class="stat-value">₺3,850.00</h3>
+                            <div class="stat-trend positive">
+                                <i class="ti ti-trending-up"></i>
+                                <span>+12.5% dünden</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Stat Card 2 -->
+                    <div class="stat-card">
+                        <div class="stat-icon purple">
+                            <i class="ti ti-shopping-cart"></i>
+                        </div>
+                        <div class="stat-details">
+                            <span class="stat-title">Bugün Sipariş</span>
+                            <h3 class="stat-value">64</h3>
+                            <div class="stat-trend positive">
+                                <i class="ti ti-trending-up"></i>
+                                <span>+8% dünden</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Stat Card 3 -->
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="ti ti-cup"></i>
+                        </div>
+                        <div class="stat-details">
+                            <span class="stat-title">En Çok Satan</span>
+                            <h3 class="stat-value small-text">Caramel Frap.</h3>
+                            <div class="stat-trend neutral">
+                                <span>24 Adet</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Stat Card 4 -->
+                    <div class="stat-card warning-state">
+                        <div class="stat-icon red">
+                            <i class="ti ti-alert-triangle"></i>
+                        </div>
+                        <div class="stat-details">
+                            <span class="stat-title">Düşük Stoklar</span>
+                            <h3 class="stat-value">2 Ürün</h3>
+                            <div class="stat-trend negative">
+                                <i class="ti ti-chevron-right"></i>
+                                <span class="action-link" onclick="navigateTo('stok')" style="cursor:pointer;">Detayları Gör</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Data Sections -->
+                <div class="data-sections-grid">
+                    <!-- Recent Orders Table -->
+                    <div class="data-card orders-card">
+                        <div class="card-header">
+                            <h2>Son Siparişler (v_gunluk_satis)</h2>
+                            <button class="btn-text" onclick="navigateTo('satislar')">Tümünü Gör</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="modern-table" id="son-siparisler-tablosu">
+                                <thead>
+                                    <tr>
+                                        <th>Sipariş #</th>
+                                        <th>Müşteri</th>
+                                        <th>Personel</th>
+                                        <th>Tutar</th>
+                                        <th>Ödeme</th>
+                                        <th>Durum</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>#1042</strong></td>
+                                        <td>Hatice Doğan</td>
+                                        <td>Nehir E.</td>
+                                        <td>₺95.00</td>
+                                        <td><span class="tag credit">Kredi</span></td>
+                                        <td><span class="status success">Onaylandı</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>#1043</strong></td>
+                                        <td>İbrahim Yılmaz</td>
+                                        <td>Nehir E.</td>
+                                        <td>₺110.00</td>
+                                        <td><span class="tag credit">Kredi</span></td>
+                                        <td><span class="status success">Onaylandı</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>#1044</strong></td>
+                                        <td>Cansu Demir</td>
+                                        <td>Sıla S.</td>
+                                        <td>₺65.00</td>
+                                        <td><span class="tag cash">Nakit</span></td>
+                                        <td><span class="status success">Onaylandı</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>#1045</strong></td>
+                                        <td>Umut Alper</td>
+                                        <td>Rümeysa E.</td>
+                                        <td>₺50.00</td>
+                                        <td><span class="tag transfer">Havale</span></td>
+                                        <td><span class="status pending">Bekliyor</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Side Stats / Quick Actions -->
+                    <div class="side-column">
+                        <!-- Low Stock Card -->
+                        <div class="data-card alert-card">
+                            <div class="card-header">
+                                <h2>Kritik Stoklar (v_dusuk_stok)</h2>
+                            </div>
+                            <div class="stock-list">
+                                <div class="stock-item critical">
+                                    <div class="stock-info">
+                                        <div class="icon-box"><i class="ti ti-package-off"></i></div>
+                                        <div>
+                                            <h4>Cheesecake</h4>
+                                            <span>Mevcut: 2 / Min: 5</span>
+                                        </div>
+                                    </div>
+                                    <button class="btn-action mock-order-btn">Sipariş Ver</button>
+                                </div>
+                                <div class="stock-item warning">
+                                    <div class="stock-info">
+                                        <div class="icon-box warning-icon"><i class="ti ti-package-off"></i></div>
+                                        <div>
+                                            <h4>Çikolatalı Kek</h4>
+                                            <span>Mevcut: 3 / Min: 5</span>
+                                        </div>
+                                    </div>
+                                    <button class="btn-action mock-order-btn">Sipariş Ver</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Top Customers Card -->
+                        <div class="data-card top-customers-card">
+                            <div class="card-header">
+                                <h2>Sadık Müşteriler (v_musteri_ozet)</h2>
+                            </div>
+                            <div class="customer-list">
+                                <div class="customer-item">
+                                    <img src="https://ui-avatars.com/api/?name=Hatice+Dogan&background=random" alt="Avatar">
+                                    <div class="customer-details">
+                                        <h4>Hatice Doğan</h4>
+                                        <span>7 Sipariş</span>
+                                    </div>
+                                    <div class="customer-points">
+                                        <span>42 Puan</span>
+                                    </div>
+                                </div>
+                                <div class="customer-item">
+                                    <img src="https://ui-avatars.com/api/?name=Ibrahim+Yilmaz&background=random" alt="Avatar">
+                                    <div class="customer-details">
+                                        <h4>İbrahim Yılmaz</h4>
+                                        <span>5 Sipariş</span>
+                                    </div>
+                                    <div class="customer-points">
+                                        <span>38 Puan</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Satışlar Section -->
+            <div id="satislar" class="content-section dashboard-content">
+                <div class="page-title">
+                    <h1>Satışlar & Siparişler</h1>
+                    <p class="date-display">Tüm satış ve sipariş geçmişi yönetimi.</p>
+                </div>
+                <div class="data-card orders-card">
+                    <div class="card-header">
+                        <h2>Tüm Siparişler</h2>
+                        <button class="btn-text"><i class="ti ti-download"></i> Rapor İndir</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>Sip. Tarihi</th>
+                                    <th>Sip. No</th>
+                                    <th>Müşteri</th>
+                                    <th>Personel</th>
+                                    <th>Ödeme Türü</th>
+                                    <th>Tutar</th>
+                                    <th>Durum</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>16.03.2026 14:30</td>
+                                    <td><strong>#1045</strong></td>
+                                    <td>Umut Alper</td>
+                                    <td>Rümeysa E.</td>
+                                    <td><span class="tag transfer">Havale</span></td>
+                                    <td>₺50.00</td>
+                                    <td><span class="status pending">Bekliyor</span></td>
+                                    <td><button class="btn-action">İncele</button></td>
+                                </tr>
+                                <tr>
+                                    <td>16.03.2026 14:15</td>
+                                    <td><strong>#1044</strong></td>
+                                    <td>Cansu Demir</td>
+                                    <td>Sıla S.</td>
+                                    <td><span class="tag cash">Nakit</span></td>
+                                    <td>₺65.00</td>
+                                    <td><span class="status success">Onaylandı</span></td>
+                                    <td><button class="btn-action">İncele</button></td>
+                                </tr>
+                                <tr>
+                                    <td>16.03.2026 13:45</td>
+                                    <td><strong>#1043</strong></td>
+                                    <td>İbrahim Yılmaz</td>
+                                    <td>Nehir E.</td>
+                                    <td><span class="tag credit">Kredi</span></td>
+                                    <td>₺110.00</td>
+                                    <td><span class="status success">Onaylandı</span></td>
+                                    <td><button class="btn-action">İncele</button></td>
+                                </tr>
+                                <tr>
+                                    <td>16.03.2026 13:10</td>
+                                    <td><strong>#1042</strong></td>
+                                    <td>Hatice Doğan</td>
+                                    <td>Nehir E.</td>
+                                    <td><span class="tag credit">Kredi</span></td>
+                                    <td>₺95.00</td>
+                                    <td><span class="status success">Onaylandı</span></td>
+                                    <td><button class="btn-action">İncele</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Müşteriler Section -->
+            <div id="musteriler" class="content-section dashboard-content">
+                <div class="page-title">
+                    <h1>Müşteriler</h1>
+                    <p class="date-display">Müşteri sadakat programı ve üye yönetimi.</p>
+                </div>
+                <div class="data-card orders-card">
+                    <div class="card-header">
+                        <h2>Müşteri Listesi (v_musteri_ozet)</h2>
+                        <button class="btn-text" onclick="document.getElementById('new-customer-modal').classList.add('active')">Yeni Müşteri Ekle</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Müşteri Adı</th>
+                                    <th>Email</th>
+                                    <th>Sadakat Puanı</th>
+                                    <th>Sipariş Sy.</th>
+                                    <th>Top. Harcama</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>Hatice Doğan</td>
+                                    <td>hatice.dogan@email.com</td>
+                                    <td><strong style="color:var(--brand-primary)">42</strong></td>
+                                    <td>7</td>
+                                    <td>₺480.00</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>Fatmagül Altınzencir</td>
+                                    <td>fatmagul.altinzencir@email.com</td>
+                                    <td><strong style="color:var(--brand-primary)">15</strong></td>
+                                    <td>2</td>
+                                    <td>₺150.00</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>İbrahim Yılmaz</td>
+                                    <td>ibrahim.yilmaz@email.com</td>
+                                    <td><strong style="color:var(--brand-primary)">38</strong></td>
+                                    <td>5</td>
+                                    <td>₺390.00</td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>Abdullah Güneş</td>
+                                    <td>abdullah.gunes@email.com</td>
+                                    <td><strong style="color:var(--brand-primary)">0</strong></td>
+                                    <td>0</td>
+                                    <td>₺0.00</td>
+                                </tr>
+                                <tr>
+                                    <td>5</td>
+                                    <td>Cansu Demir</td>
+                                    <td>cansu.demir@email.com</td>
+                                    <td><strong style="color:var(--brand-primary)">12</strong></td>
+                                    <td>1</td>
+                                    <td>₺65.00</td>
+                                </tr>
+                                <tr>
+                                    <td>6</td>
+                                    <td>Gökçe Soyal</td>
+                                    <td>gokce.soyal@email.com</td>
+                                    <td><strong style="color:var(--brand-primary)">0</strong></td>
+                                    <td>0</td>
+                                    <td>₺0.00</td>
+                                </tr>
+                                <tr>
+                                    <td>7</td>
+                                    <td>Yiğit Vural</td>
+                                    <td>yigit.vural@email.com</td>
+                                    <td><strong style="color:var(--brand-primary)">0</strong></td>
+                                    <td>0</td>
+                                    <td>₺0.00</td>
+                                </tr>
+                                <tr>
+                                    <td>8</td>
+                                    <td>Umut Alper</td>
+                                    <td>umut.alper@email.com</td>
+                                    <td><strong style="color:var(--brand-primary)">8</strong></td>
+                                    <td>1</td>
+                                    <td>₺50.00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stok & Ürünler Section -->
+            <div id="stok" class="content-section dashboard-content">
+                <div class="page-title">
+                    <h1>Stok & Ürünler</h1>
+                    <p class="date-display">Depo, envanter ve ürün kataloğu yönetimi.</p>
+                </div>
+                <div class="data-card orders-card">
+                    <div class="card-header">
+                        <h2>Envanter Durumu</h2>
+                        <button class="btn-text" onclick="document.getElementById('new-product-modal').classList.add('active')">Ürün Ekle</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Ürün Adı</th>
+                                    <th>Kategori</th>
+                                    <th>Birim Fiyat</th>
+                                    <th>Stok</th>
+                                    <th>Min. Stok</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>Espresso</td>
+                                    <td>Espresso Bazlı</td>
+                                    <td>₺35.00</td>
+                                    <td>100</td>
+                                    <td>10</td>
+                                    <td><span class="status success">Yeterli</span></td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>Cappuccino</td>
+                                    <td>Espresso Bazlı</td>
+                                    <td>₺45.00</td>
+                                    <td>100</td>
+                                    <td>10</td>
+                                    <td><span class="status success">Yeterli</span></td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>Latte</td>
+                                    <td>Espresso Bazlı</td>
+                                    <td>₺50.00</td>
+                                    <td>100</td>
+                                    <td>10</td>
+                                    <td><span class="status success">Yeterli</span></td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>Flat White</td>
+                                    <td>Espresso Bazlı</td>
+                                    <td>₺48.00</td>
+                                    <td>80</td>
+                                    <td>10</td>
+                                    <td><span class="status success">Yeterli</span></td>
+                                </tr>
+                                <tr>
+                                    <td>5</td>
+                                    <td>Caramel Frappuccino</td>
+                                    <td>Frappuccino</td>
+                                    <td>₺65.00</td>
+                                    <td>60</td>
+                                    <td>5</td>
+                                    <td><span class="status success">Yeterli</span></td>
+                                </tr>
+                                <tr>
+                                    <td>6</td>
+                                    <td>Çikolatalı Kek</td>
+                                    <td>Pastalar</td>
+                                    <td>₺35.00</td>
+                                    <td><strong>3</strong></td>
+                                    <td>5</td>
+                                    <td><span class="status pending">Sınırda</span></td>
+                                </tr>
+                                <tr>
+                                    <td>7</td>
+                                    <td>Cheesecake</td>
+                                    <td>Pastalar</td>
+                                    <td>₺45.00</td>
+                                    <td><strong style="color:var(--danger)">2</strong></td>
+                                    <td>5</td>
+                                    <td><span style="color:var(--danger)"><i class="ti ti-alert-circle"></i> Kritik</span></td>
+                                </tr>
+                                <tr>
+                                    <td>8</td>
+                                    <td>Kruvasan</td>
+                                    <td>Atıştırmalıklar</td>
+                                    <td>₺28.00</td>
+                                    <td><strong>30</strong></td>
+                                    <td>5</td>
+                                    <td><span class="status success">Yeterli</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Personel Section -->
+            <div id="personel" class="content-section dashboard-content">
+                <div class="page-title">
+                    <h1>Personel Yönetimi</h1>
+                    <p class="date-display">Çalışan vardiya, maaş ve roller.</p>
+                </div>
+                <div class="data-card orders-card">
+                    <div class="card-header">
+                        <h2>Aktif Personeller</h2>
+                        <button class="btn-text">Personel Ekle</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>Personel</th>
+                                    <th>Telefon</th>
+                                    <th>Görev</th>
+                                    <th>Maaş</th>
+                                    <th>İşe Başlama</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div style="display:flex; align-items:center; gap:8px;">
+                                            <img src="https://ui-avatars.com/api/?name=Esranur+Dogan&background=4F46E5&color=fff" style="width:30px; border-radius:50%"> <strong>Esranur Doğan</strong> (Siz)
+                                        </div>
+                                    </td>
+                                    <td>555-111-2233</td>
+                                    <td><span class="tag credit">Müdür</span></td>
+                                    <td>₺18,000.00</td>
+                                    <td>15.01.2022</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div style="display:flex; align-items:center; gap:8px;">
+                                            <img src="https://ui-avatars.com/api/?name=Nehir+Eren&background=random" style="width:30px; border-radius:50%"> <strong>Nehir Eren</strong>
+                                        </div>
+                                    </td>
+                                    <td>555-444-5566</td>
+                                    <td><span class="tag cash">Barista</span></td>
+                                    <td>₺12,000.00</td>
+                                    <td>01.03.2023</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div style="display:flex; align-items:center; gap:8px;">
+                                            <img src="https://ui-avatars.com/api/?name=Emre+Dogan&background=random" style="width:30px; border-radius:50%"> <strong>Emre Doğan</strong>
+                                        </div>
+                                    </td>
+                                    <td>555-333-4455</td>
+                                    <td><span class="tag transfer">Mutfak</span></td>
+                                    <td>₺11,000.00</td>
+                                    <td>10.01.2023</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Aktif Olmayan Personel Card -->
+                <div class="data-card orders-card" style="margin-top: 2rem;">
+                    <div class="card-header">
+                        <h2>Aktif Olmayan Personeller</h2>
+                        <span class="tag" style="background:rgba(239,68,68,0.15); color:var(--danger);">2 Kayıt</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>Personel</th>
+                                    <th>Telefon</th>
+                                    <th>Görev</th>
+                                    <th>Maaş</th>
+                                    <th>Ayrılış Tarihi</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr style="opacity:0.65;">
+                                    <td>
+                                        <div style="display:flex; align-items:center; gap:8px;">
+                                            <img src="https://ui-avatars.com/api/?name=Selin+Kaya&background=6B7280&color=fff" style="width:30px; border-radius:50%; filter:grayscale(1);"> <strong>Selin Kaya</strong>
+                                        </div>
+                                    </td>
+                                    <td>555-222-3344</td>
+                                    <td><span class="tag" style="background:rgba(107,114,128,0.2);color:#9ca3af;">Kasiyer</span></td>
+                                    <td>₺10,500.00</td>
+                                    <td>30.11.2024</td>
+                                    <td><span class="status" style="background:rgba(239,68,68,0.15);color:var(--danger);">Aktif Değil</span></td>
+                                </tr>
+                                <tr style="opacity:0.65;">
+                                    <td>
+                                        <div style="display:flex; align-items:center; gap:8px;">
+                                            <img src="https://ui-avatars.com/api/?name=Can+Demir&background=6B7280&color=fff" style="width:30px; border-radius:50%; filter:grayscale(1);"> <strong>Can Demir</strong>
+                                        </div>
+                                    </td>
+                                    <td>555-667-8899</td>
+                                    <td><span class="tag" style="background:rgba(107,114,128,0.2);color:#9ca3af;">Temizlik</span></td>
+                                    <td>₺8,500.00</td>
+                                    <td>15.02.2025</td>
+                                    <td><span class="status" style="background:rgba(239,68,68,0.15);color:var(--danger);">Aktif Değil</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tedarikçiler Section -->
+            <div id="tedarikciler" class="content-section dashboard-content">
+                <div class="page-title">
+                    <h1>Tedarikçiler</h1>
+                    <p class="date-display">Tedarikçi firma iletişim ve anlaşmaları.</p>
+                </div>
+                <!-- Tedarikçi İstatistikleri -->
+                <div class="stats-grid" style="margin-bottom: 2rem;">
+                    <div class="stat-card">
+                        <div class="stat-icon purple"><i class="ti ti-truck-delivery"></i></div>
+                        <div class="stat-details">
+                            <span class="stat-title">Aktif Siparişler</span>
+                            <h3 class="stat-value">1</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange"><i class="ti ti-building-store"></i></div>
+                        <div class="stat-details">
+                            <span class="stat-title">Toplam Tedarikçi</span>
+                            <h3 class="stat-value" id="total-suppliers-count">2</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-card orders-card">
+                    <div class="card-header">
+                        <h2>Tedarikçi Kayıtları</h2>
+                        <div style="display:flex; gap:10px;">
+                            <button class="btn-text secondary" onclick="document.getElementById('new-supplier-modal').classList.add('active')">
+                                <i class="ti ti-plus"></i> Tedarikçi Ekle
+                            </button>
+                            <button class="btn-text" onclick="document.getElementById('new-supply-order-modal').classList.add('active')">
+                                <i class="ti ti-shopping-cart"></i> Sipariş Oluştur
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th>Şirket Adı</th>
+                                    <th>İlgili Kişi</th>
+                                    <th>Telefon</th>
+                                    <th>E-Posta</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tedarikci-listesi-body">
+                                <!-- JS ile doldurulacak -->
+                                <tr>
+                                    <td><strong>Kahve Dünyası A.Ş.</strong></td>
+                                    <td>Ahmet Bey</td>
+                                    <td>212-123-4567</td>
+                                    <td>siparis@kahvedunyasi.com</td>
+                                    <td><span class="status success">Aktif</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Anadolu Gıda Ltd.</strong></td>
+                                    <td>Veli Hanım</td>
+                                    <td>212-765-4321</td>
+                                    <td>tedarik@anadolugida.com</td>
+                                    <td><span class="status success">Aktif</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tedarikçi Siparişleri Table -->
+                <div class="data-card orders-card" style="margin-top: 2rem;">
+                    <div class="card-header">
+                        <h2>Sipariş Geçmişi ve Talepler</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="modern-table" id="tedarik-siparisleri">
+                            <thead>
+                                <tr>
+                                    <th>Tarih</th>
+                                    <th>Tedarikçi Firma</th>
+                                    <th>Not / Talep Özeti</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>15.03.2026</td>
+                                    <td><strong>Kahve Dünyası A.Ş.</strong></td>
+                                    <td>10 kg Kolombiya Çekirdek beklentisi...</td>
+                                    <td><span class="status success">Teslim Edildi</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Yeni Müşteri Ekle Modal -->
+    <div class="modal-overlay" id="new-customer-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Yeni Müşteri Ekle</h2>
+                <button class="btn-close" id="close-customer-modal"><i class="ti ti-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="new-customer-form">
+                    <div class="form-group">
+                        <label for="musteri-ad">Ad</label>
+                        <input type="text" id="musteri-ad" class="form-control" placeholder="Örn: Ayşe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="musteri-soyad">Soyad</label>
+                        <input type="text" id="musteri-soyad" class="form-control" placeholder="Örn: Yılmaz" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="musteri-telefon">Telefon</label>
+                        <input type="tel" id="musteri-telefon" class="form-control" placeholder="Örn: 5551234567">
+                    </div>
+                    <div class="form-group">
+                        <label for="musteri-email">E-posta</label>
+                        <input type="email" id="musteri-email" class="form-control" placeholder="Örn: ayse@email.com" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancel-customer-modal">İptal</button>
+                <button class="btn-primary" id="save-customer-btn">Kaydet</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Yeni Ürün Ekle Modal -->
+    <div class="modal-overlay" id="new-product-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Yeni Ürün Ekle</h2>
+                <button class="btn-close" id="close-product-modal"><i class="ti ti-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="new-product-form">
+                    <div class="form-group">
+                        <label for="urun-ad">Ürün Adı</label>
+                        <input type="text" id="urun-ad" class="form-control" placeholder="Örn: Cold Brew" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="urun-kategori">Kategori</label>
+                        <select id="urun-kategori" class="form-control" required>
+                            <option value="">Seçiniz...</option>
+                            <option value="Espresso Bazlı">Espresso Bazlı</option>
+                            <option value="Çaylı İçecekler">Çaylı İçecekler</option>
+                            <option value="Frappuccino">Frappuccino</option>
+                            <option value="Pastalar">Pastalar</option>
+                            <option value="Atıştırmalıklar">Atıştırmalıklar</option>
+                        </select>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label for="urun-fiyat">Birim Fiyat (₺)</label>
+                            <input type="number" id="urun-fiyat" class="form-control" placeholder="0.00" min="0" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="urun-stok">Başlangıç Stoğu</label>
+                            <input type="number" id="urun-stok" class="form-control" value="0" min="0" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancel-product-modal">İptal</button>
+                <button class="btn-primary" id="save-product-btn">Ürünü Ekle</button>
+            </div>
+        </div>
+    </div>
+    <!-- Yeni Müşteri Siparişi Ekle Modal -->
+    <div class="modal-overlay" id="new-customer-order-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Yeni Sipariş Oluştur</h2>
+                <button class="btn-close" id="close-customer-order-modal"><i class="ti ti-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="new-customer-order-form">
+                    <div class="form-group">
+                        <label for="siparis-musteri">Müşteri Seçin (İsteğe Bağlı)</label>
+                        <select id="siparis-musteri" class="form-control">
+                            <option value="">Genel Müşteri</option>
+                            <option value="Hatice Doğan">Hatice Doğan</option>
+                            <option value="İbrahim Yılmaz">İbrahim Yılmaz</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="siparis-urun">Ürün Seçin</label>
+                        <select id="siparis-urun" class="form-control" required>
+                            <option value="">Seçiniz...</option>
+                            <option value="Espresso">Espresso (₺35.00)</option>
+                            <option value="Caramel Frappuccino">Caramel Frappuccino (₺65.00)</option>
+                            <option value="Çikolatalı Kek">Çikolatalı Kek (₺35.00)</option>
+                            <option value="Cheesecake">Cheesecake (₺45.00)</option>
+                            <option value="Mocha">Mocha (₺60.00)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="siparis-odeme">Ödeme Yöntemi</label>
+                        <select id="siparis-odeme" class="form-control" required>
+                            <option value="kredi">Kredi Kartı</option>
+                            <option value="nakit">Nakit</option>
+                            <option value="havale">Havale</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancel-customer-order-modal">İptal</button>
+                <button class="btn-primary" id="save-customer-order-btn">Siparişi Tamamla</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tedarikçiden Sipariş Oluştur Modal -->
+    <div class="modal-overlay" id="new-supply-order-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Tedarikçiye Sipariş Ver</h2>
+                <button class="btn-close" id="close-supply-order-modal"><i class="ti ti-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="new-supply-order-form">
+                    <div class="form-group">
+                        <label for="tedarikci-secim">Tedarikçi Firma</label>
+                        <select id="tedarikci-secim" class="form-control" required>
+                            <option value="">Seçiniz...</option>
+                            <!-- Dinamik dolar -->
+                            <option value="Kahve Dünyası A.Ş.">Kahve Dünyası A.Ş. (Kahve Çekirdekleri)</option>
+                            <option value="Anadolu Gıda Ltd.">Anadolu Gıda Ltd. (Süt & Şurup)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <label style="margin-bottom:0;">Kritik Stok Talebi Notu</label>
+                            <button type="button" class="btn-action" id="auto-fill-low-stock" style="font-size:12px; padding:4px 8px;">
+                                <i class="ti ti-sparkles"></i> Düşük Stokları Not Al
+                            </button>
+                        </div>
+                        <textarea id="tedarik-siparis-notu" class="form-control" placeholder="Örn: 20 kg Espresso çekirdeği acil olarak..." rows="4" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancel-supply-order-modal">İptal</button>
+                <button class="btn-primary" id="save-supply-order-btn">Talebi Gönder</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Yeni Tedarikçi Ekle Modal -->
+    <div class="modal-overlay" id="new-supplier-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Yeni Tedarikçi Ekle</h2>
+                <button class="btn-close" id="close-new-supplier-modal"><i class="ti ti-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="new-supplier-form">
+                    <div class="form-group">
+                        <label for="new-supplier-name">Şirket Adı</label>
+                        <input type="text" id="new-supplier-name" class="form-control" placeholder="Örn: Kahve Dünyası A.Ş." required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-supplier-contact">İlgili Kişi</label>
+                        <input type="text" id="new-supplier-contact" class="form-control" placeholder="Örn: Ahmet Bey" required>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label for="new-supplier-phone">Telefon</label>
+                            <input type="text" id="new-supplier-phone" class="form-control" placeholder="Örn: 0212 555 12 34" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-supplier-email">E-Posta</label>
+                            <input type="email" id="new-supplier-email" class="form-control" placeholder="Örn: info@tedarik.com" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancel-new-supplier-modal">İp-tal</button>
+                <button class="btn-primary" id="save-new-supplier-btn">Firma Kaydet</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="js/app.js?v=10"></script>
+</body>
+</html>

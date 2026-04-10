@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>777 Coffee | Müşteri Paneli</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --primary: #7c3aed;
+            --primary-grad: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #A855F7 100%);
+            --bg: #0d0b18;
+            --surface: #13101f;
+            --surface2: #1a1630;
+            --border: rgba(255,255,255,0.08);
+            --text: #f1f5f9;
+            --text-muted: rgba(255,255,255,0.45);
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --danger: #f87171;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ---- SIDEBAR ---- */
+        .sidebar {
+            width: 240px;
+            min-height: 100vh;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo {
+            padding: 1.5rem 1.4rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-icon {
+            width: 36px; height: 36px;
+            background: var(--primary-grad);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+
+        .sidebar-logo h2 { font-size: 1rem; font-weight: 800; }
+        .sidebar-logo h2 span { background: var(--primary-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 1rem 0.7rem;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nav-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 8px 10px 4px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-decoration: none;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .nav-item i { font-size: 18px; }
+        .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+        .nav-item.active { background: rgba(124,58,237,0.2); color: #a78bfa; }
+        .nav-item.active i { color: #a78bfa; }
+
+        .sidebar-footer {
+            padding: 1rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .user-mini {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar-sm {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            background: var(--primary-grad);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .user-avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
+
+        .user-mini-info span { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text); line-height: 1.2; }
+        .user-mini-info small { font-size: 0.72rem; color: var(--text-muted); }
+
+        .btn-logout {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 18px;
+            padding: 6px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .btn-logout:hover { color: var(--danger); background: rgba(248,113,113,0.1); }
+
+        /* ---- MAIN CONTENT ---- */
+        .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .topbar-title { font-size: 1.1rem; font-weight: 700; }
+        .topbar-title span { color: var(--text-muted); font-weight: 400; font-size: 0.9rem; margin-left: 8px; }
+
+        .topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+        .btn-primary {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 9px 18px;
+            background: var(--primary-grad);
+            border: none; border-radius: 10px;
+            color: white; font-family: 'Inter', sans-serif;
+            font-size: 0.88rem; font-weight: 600;
+            cursor: pointer; transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(124,58,237,0.35);
+        }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(124,58,237,0.5); }
+
+        .btn-outline {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 9px 16px;
+            background: transparent;
+            border: 1px solid var(--border); border-radius: 10px;
+            color: var(--text-muted); font-family: 'Inter', sans-serif;
+            font-size: 0.88rem; font-weight: 500;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .btn-outline:hover { border-color: rgba(124,58,237,0.5); color: var(--text); background: rgba(124,58,237,0.08); }
+
+        /* ---- CONTENT ---- */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem 1.8rem;
+        }
+
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Cards */
+        .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 2rem; }
+
+        .stat-card {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+        }
+        .stat-icon.purple { background: rgba(124,58,237,0.2); color: #a78bfa; }
+        .stat-icon.green { background: rgba(74,222,128,0.15); color: var(--success); }
+        .stat-icon.amber { background: rgba(251,191,36,0.15); color: var(--warning); }
+
+        .stat-info { flex: 1; }
+        .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; margin-bottom: 4px; }
+        .stat-value { font-size: 1.5rem; font-weight: 800; }
+        .stat-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+        /* Data card */
+        .data-card {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            padding: 1.2rem 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-header h3 { font-size: 1rem; font-weight: 700; }
+
+        .card-body { padding: 1.4rem; }
+
+        /* Table */
+        .modern-table { width: 100%; border-collapse: collapse; }
+        .modern-table th {
+            text-align: left; padding: 10px 14px;
+            font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+            color: var(--text-muted); background: rgba(255,255,255,0.03);
+            border-bottom: 1px solid var(--border);
+        }
+        .modern-table td { padding: 12px 14px; font-size: 0.88rem; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .modern-table tr:last-child td { border-bottom: none; }
+        .modern-table tr:hover td { background: rgba(255,255,255,0.025); }
+
+        .badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+        }
+        .badge.success { background: rgba(74,222,128,0.15); color: var(--success); }
+        .badge.pending { background: rgba(251,191,36,0.15); color: var(--warning); }
+        .badge.info { background: rgba(124,58,237,0.2); color: #a78bfa; }
+
+        /* Menu grid */
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+
+        .menu-item {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .menu-item:hover { border-color: rgba(124,58,237,0.4); transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+
+        .menu-item-img {
+            height: 100px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 40px;
+        }
+
+        .menu-item-body { padding: 12px; }
+        .menu-item-name { font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; }
+        .menu-item-cat { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px; }
+        .menu-item-footer { display: flex; align-items: center; justify-content: space-between; }
+        .menu-item-price { font-size: 1rem; font-weight: 800; color: #a78bfa; }
+
+        .btn-add {
+            width: 32px; height: 32px;
+            background: var(--primary-grad);
+            border: none; border-radius: 8px;
+            color: white; font-size: 18px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .btn-add:hover { transform: scale(1.1); box-shadow: 0 4px 10px rgba(124,58,237,0.5); }
+
+        /* Profile form */
+        .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-control {
+            padding: 11px 14px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .form-control:focus { border-color: rgba(124,58,237,0.5); background: rgba(124,58,237,0.08); }
+
+        /* Loyalty bar */
+        .loyalty-card { background: var(--primary-grad); border-radius: 16px; padding: 1.5rem; color: white; margin-bottom: 1.5rem; position: relative; overflow: hidden; }
+        .loyalty-card::before { content: '☕'; position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); font-size: 80px; opacity: 0.15; }
+        .loyalty-points { font-size: 2.5rem; font-weight: 800; }
+        .loyalty-label { font-size: 0.85rem; opacity: 0.8; margin-bottom: 1rem; }
+        .progress-bar { background: rgba(255,255,255,0.2); border-radius: 99px; height: 8px; margin-top: 10px; }
+        .progress-fill { background: white; border-radius: 99px; height: 8px; width: 42%; }
+        .progress-label { display: flex; justify-content: space-between; font-size: 0.75rem; opacity: 0.7; margin-top: 5px; }
+
+        /* Order modal */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-overlay.active { display: flex; animation: fadeIn 0.2s ease; }
+        .modal { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 2rem; width: 100%; max-width: 420px; }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+        .modal-header h3 { font-size: 1.1rem; font-weight: 700; }
+        .btn-close { background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 20px; padding: 4px; border-radius: 6px; transition: color 0.2s; }
+        .btn-close:hover { color: var(--text); }
+        .modal-footer { display: flex; gap: 10px; margin-top: 1.5rem; }
+        .btn-cancel { flex: 1; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 10px; color: var(--text-muted); font-family: 'Inter', sans-serif; font-size: 0.9rem; cursor: pointer; }
+
+        /* Cart badge */
+        .cart-badge { position: relative; }
+        .cart-count {
+            position: absolute; top: -6px; right: -6px;
+            background: var(--danger); color: white;
+            width: 18px; height: 18px;
+            border-radius: 50%;
+            font-size: 0.68rem; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* Notification dot */
+        .notif-dot { width: 8px; height: 8px; background: var(--danger); border-radius: 50%; flex-shrink: 0; }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .stats-row { grid-template-columns: 1fr; }
+            .profile-grid { grid-template-columns: 1fr; }
+            .menu-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* Payment Selector */
+        .payment-selector {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+        .payment-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .payment-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .payment-opt {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        .payment-opt i { font-size: 20px; }
+        .payment-opt:hover { border-color: rgba(124,58,237,0.4); color: var(--text); }
+        .payment-opt.active { background: rgba(124,58,237,0.15); border-color: var(--primary); color: #a78bfa; }
+    </style>
+</head>
+<body>
+
+<!-- ====== SIDEBAR ====== -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-icon">☕</div>
+        <h2>777 <span>Coffee</span></h2>
+    </div>
+
+    <nav class="sidebar-nav">
+        <span class="nav-label">Menü</span>
+        <button class="nav-item active" onclick="showSection('anasayfa', this)">
+            <i class="ti ti-home"></i> Anasayfa
+        </button>
+        <button class="nav-item" onclick="showSection('menu', this)">
+            <i class="ti ti-coffee"></i> Ürün Menüsü
+        </button>
+
+        <span class="nav-label" style="margin-top: 8px;">Hesabım</span>
+        <button class="nav-item" onclick="showSection('siparislerim', this)">
+            <i class="ti ti-receipt"></i> Siparişlerim
+        </button>
+        <button class="nav-item" onclick="showSection('sadakat', this)">
+            <i class="ti ti-star"></i> Sadakat Puanları
+        </button>
+        <button class="nav-item" onclick="showSection('profil', this)">
+            <i class="ti ti-user-circle"></i> Profilim
+        </button>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="user-mini">
+            <div class="user-avatar-sm" id="sidebar-avatar"></div>
+            <div class="user-mini-info">
+                <span id="sidebar-name">Müşteri</span>
+                <small>Üye</small>
+            </div>
+        </div>
+        <button class="btn-logout" onclick="logout()" title="Çıkış Yap">
+            <i class="ti ti-logout"></i>
+        </button>
+    </div>
+</aside>
+
+<!-- ====== MAIN ====== -->
+<div class="main">
+    <!-- Top bar -->
+    <header class="topbar">
+        <div class="topbar-title" id="topbar-title">
+            Hoş Geldiniz! <span id="topbar-greeting"></span>
+        </div>
+        <div class="topbar-actions">
+            <button class="btn-outline cart-badge" onclick="showSection('menu', document.querySelector('[data-sec=menu]'))">
+                <i class="ti ti-shopping-cart"></i> Sepetim
+                <span class="cart-count" id="cart-count">0</span>
+            </button>
+            <button class="btn-primary" onclick="showSection('menu', document.querySelector('[data-sec=menu]'))">
+                <i class="ti ti-plus"></i> Sipariş Ver
+            </button>
+        </div>
+    </header>
+
+    <!-- Content -->
+    <div class="content">
+
+        <!-- ====== ANASAYFA ====== -->
+        <div class="section active" id="sec-anasayfa">
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon purple"><i class="ti ti-receipt"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-label">Toplam Sipariş</div>
+                        <div class="stat-value" id="stat-toplam">7</div>
+                        <div class="stat-sub">Tüm zamanlar</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="ti ti-star"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-label">Sadakat Puanı</div>
+                        <div class="stat-value" id="stat-puan">42</div>
+                        <div class="stat-sub">Bir sonraki ödüle 58 puan</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon amber"><i class="ti ti-coins"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-label">Toplam Harcama</div>
+                        <div class="stat-value" id="stat-harcama">₺480</div>
+                        <div class="stat-sub">Bu ay ₺95</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent orders -->
+            <div class="data-card">
+                <div class="card-header">
+                    <h3><i class="ti ti-clock" style="margin-right:6px;color:#a78bfa;"></i>Son Siparişlerim</h3>
+                    <button class="btn-outline" onclick="showSection('siparislerim', document.querySelectorAll('.nav-item')[2])" style="font-size:0.8rem;padding:6px 12px;">Tümünü Gör</button>
+                </div>
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Sipariş #</th>
+                            <th>Ürün</th>
+                            <th>Tutar</th>
+                            <th>Durum</th>
+                            <th>Tarih</th>
+                        </tr>
+                    </thead>
+                    <tbody id="home-orders-body">
+                        <tr>
+                            <td><strong>#1042</strong></td>
+                            <td>Espresso + Kruvasan</td>
+                            <td>₺63.00</td>
+                            <td><span class="badge success">Teslim Edildi</span></td>
+                            <td>15.03.2026</td>
+                        </tr>
+                        <tr>
+                            <td><strong>#1031</strong></td>
+                            <td>Caramel Frappuccino</td>
+                            <td>₺65.00</td>
+                            <td><span class="badge success">Teslim Edildi</span></td>
+                            <td>10.03.2026</td>
+                        </tr>
+                        <tr>
+                            <td><strong>#1018</strong></td>
+                            <td>Latte + Cheesecake</td>
+                            <td>₺95.00</td>
+                            <td><span class="badge success">Teslim Edildi</span></td>
+                            <td>05.03.2026</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Quick actions -->
+            <div class="data-card">
+                <div class="card-header"><h3>Hızlı İşlemler</h3></div>
+                <div class="card-body" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+                    <button class="btn-primary" style="justify-content:center;padding:14px;" onclick="showSection('menu', document.querySelectorAll('.nav-item')[1])">
+                        <i class="ti ti-coffee"></i> Sipariş Ver
+                    </button>
+                    <button class="btn-outline" style="justify-content:center;padding:14px;" onclick="showSection('sadakat', document.querySelectorAll('.nav-item')[3])">
+                        <i class="ti ti-star"></i> Puanlarım
+                    </button>
+                    <button class="btn-outline" style="justify-content:center;padding:14px;" onclick="showSection('profil', document.querySelectorAll('.nav-item')[4])">
+                        <i class="ti ti-user-circle"></i> Profilim
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== MENÜ / SİPARİŞ ====== -->
+        <div class="section" id="sec-menu">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+                <div>
+                    <h2 style="font-size:1.3rem;font-weight:800;">Ürün Menüsü</h2>
+                    <p style="color:var(--text-muted);font-size:0.85rem;margin-top:4px;">Favorinizi seçin ve sepetinize ekleyin</p>
+                </div>
+                <button class="btn-primary" onclick="openCartModal()">
+                    <i class="ti ti-shopping-cart"></i> Sepeti Gör (<span id="cart-count2">0</span>)
+                </button>
+            </div>
+            <div class="menu-grid" id="menu-grid"></div>
+        </div>
+
+        <!-- ====== SİPARİŞLERİM ====== -->
+        <div class="section" id="sec-siparislerim">
+            <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:1.5rem;">Siparişlerim</h2>
+            <div class="data-card">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Sipariş #</th>
+                            <th>Ürünler</th>
+                            <th>Tutar</th>
+                            <th>Ödeme</th>
+                            <th>Durum</th>
+                            <th>Tarih</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-body">
+                        <tr><td><strong>#1042</strong></td><td>Espresso + Kruvasan</td><td>₺63.00</td><td>Kredi</td><td><span class="badge success">Teslim Edildi</span></td><td>15.03.2026</td></tr>
+                        <tr><td><strong>#1031</strong></td><td>Caramel Frappuccino</td><td>₺65.00</td><td>Nakit</td><td><span class="badge success">Teslim Edildi</span></td><td>10.03.2026</td></tr>
+                        <tr><td><strong>#1018</strong></td><td>Latte + Cheesecake</td><td>₺95.00</td><td>Havale</td><td><span class="badge success">Teslim Edildi</span></td><td>05.03.2026</td></tr>
+                        <tr><td><strong>#1010</strong></td><td>Cappuccino</td><td>₺45.00</td><td>Kredi</td><td><span class="badge success">Teslim Edildi</span></td><td>28.02.2026</td></tr>
+                        <tr><td><strong>#1003</strong></td><td>Flat White + Kek</td><td>₺83.00</td><td>Nakit</td><td><span class="badge success">Teslim Edildi</span></td><td>20.02.2026</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ====== SADAKAT PUANLARI ====== -->
+        <div class="section" id="sec-sadakat">
+            <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:1.5rem;">Sadakat Programı</h2>
+            <div class="loyalty-card">
+                <div class="loyalty-label">Mevcut Puan Bakiyeniz</div>
+                <div class="loyalty-points" id="loyalty-points">42 <span style="font-size:1rem;opacity:0.7;">puan</span></div>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <div class="progress-label">
+                    <span>0 puan</span>
+                    <span>Hediye kahve: 100 puan</span>
+                </div>
+            </div>
+            <div class="data-card">
+                <div class="card-header"><h3>Puan Geçmişi</h3></div>
+                <table class="modern-table">
+                    <thead>
+                        <tr><th>Tarih</th><th>İşlem</th><th>Puan</th><th>Toplam</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>15.03.2026</td><td>Sipariş #1042</td><td style="color:var(--success)">+6</td><td>42</td></tr>
+                        <tr><td>10.03.2026</td><td>Sipariş #1031</td><td style="color:var(--success)">+7</td><td>36</td></tr>
+                        <tr><td>05.03.2026</td><td>Sipariş #1018</td><td style="color:var(--success)">+10</td><td>29</td></tr>
+                        <tr><td>28.02.2026</td><td>Sipariş #1010</td><td style="color:var(--success)">+5</td><td>19</td></tr>
+                        <tr><td>20.02.2026</td><td>Sipariş #1003</td><td style="color:var(--success)">+9</td><td>14</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ====== PROFİL ====== -->
+        <div class="section" id="sec-profil">
+            <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:1.5rem;">Profilim</h2>
+            <div class="data-card">
+                <div class="card-header"><h3>Kişisel Bilgiler</h3></div>
+                <div class="card-body">
+                    <div class="profile-grid">
+                        <div class="form-group">
+                            <label>Ad</label>
+                            <input class="form-control" id="prof-firstname" type="text" placeholder="Adınız">
+                        </div>
+                        <div class="form-group">
+                            <label>Soyad</label>
+                            <input class="form-control" id="prof-lastname" type="text" placeholder="Soyadınız">
+                        </div>
+                        <div class="form-group">
+                            <label>E-Posta</label>
+                            <input class="form-control" id="prof-email" type="email" placeholder="email@ornek.com" readonly style="opacity:0.6;">
+                        </div>
+                        <div class="form-group">
+                            <label>Telefon</label>
+                            <input class="form-control" id="prof-phone" type="tel" placeholder="05xx xxx xx xx">
+                        </div>
+                    </div>
+                    <div style="margin-top:1.2rem;">
+                        <button class="btn-primary" onclick="saveProfile()">
+                            <i class="ti ti-check"></i> Değişiklikleri Kaydet
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="data-card">
+                <div class="card-header"><h3>Şifre Değiştir</h3></div>
+                <div class="card-body">
+                    <div class="profile-grid">
+                        <div class="form-group">
+                            <label>Mevcut Şifre</label>
+                            <input class="form-control" type="password" id="old-pass" placeholder="••••••••">
+                        </div>
+                        <div class="form-group">
+                            <label>Yeni Şifre</label>
+                            <input class="form-control" type="password" id="new-pass" placeholder="Min. 6 karakter">
+                        </div>
+                    </div>
+                    <div style="margin-top:1.2rem;">
+                        <button class="btn-outline" onclick="changePassword()">
+                            <i class="ti ti-lock"></i> Şifreyi Güncelle
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ====== CART MODAL ====== -->
+<div class="modal-overlay" id="cart-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3><i class="ti ti-shopping-cart" style="margin-right:6px;"></i>Sepetim</h3>
+            <button class="btn-close" onclick="closeCartModal()"><i class="ti ti-x"></i></button>
+        </div>
+        <div id="cart-items">
+            <p style="color:var(--text-muted);text-align:center;padding:1rem;">Sepetiniz boş.</p>
+        </div>
+        <div id="cart-total" style="display:none;padding:12px 0;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-weight:700;margin-top:10px;">
+            <span>Toplam:</span>
+            <span id="cart-total-price" style="color:#a78bfa;">₺0.00</span>
+        </div>
+
+        <div class="payment-selector" id="payment-selector" style="display:none;">
+            <div class="payment-label">Ödeme Yöntemi</div>
+            <div class="payment-options">
+                <div class="payment-opt active" onclick="selectPayment('Kredi Kartı', this)">
+                    <i class="ti ti-credit-card"></i> Kredi Kartı
+                </div>
+                <div class="payment-opt" onclick="selectPayment('Nakit', this)">
+                    <i class="ti ti-cash"></i> Nakit
+                </div>
+                <div class="payment-opt" onclick="selectPayment('Puan', this)">
+                    <i class="ti ti-star"></i> Puan
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeCartModal()">Kapat</button>
+            <button class="btn-primary" style="flex:1;" onclick="placeOrder()">
+                <i class="ti ti-check"></i> Sipariş Ver
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ====== NOTIFICATION TOAST ====== -->
+<div id="toast" style="
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 20px;
+    color: var(--text); font-size: 0.88rem; font-weight: 500;
+    display: none; align-items: center; gap: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    z-index: 2000; max-width: 320px;
+    animation: fadeIn 0.3s ease;
+"></div>
+
+<script>
+    // ---- Products ----
+    const MENU = [
+        { id: 1, name: 'Espresso', cat: 'Espresso Bazlı', price: 35, emoji: '☕', color: '#3b1f0a' },
+        { id: 2, name: 'Cappuccino', cat: 'Espresso Bazlı', price: 45, emoji: '☕', color: '#5a2d0c' },
+        { id: 3, name: 'Latte', cat: 'Espresso Bazlı', price: 50, emoji: '🥛', color: '#3d2012' },
+        { id: 4, name: 'Flat White', cat: 'Espresso Bazlı', price: 48, emoji: '☕', color: '#2d1a0a' },
+        { id: 5, name: 'Caramel Frappuccino', cat: 'Frappuccino', price: 65, emoji: '🧋', color: '#3d2c12' },
+        { id: 6, name: 'Çikolatalı Kek', cat: 'Pastalar', price: 35, emoji: '🍰', color: '#2d1a2a' },
+        { id: 7, name: 'Cheesecake', cat: 'Pastalar', price: 45, emoji: '🍮', color: '#3a2a1a' },
+        { id: 8, name: 'Kruvasan', cat: 'Atıştırmalıklar', price: 28, emoji: '🥐', color: '#3a2a12' },
+    ];
+
+    let cart = [];
+    let selectedPayment = 'Kredi Kartı';
+
+    function selectPayment(method, el) {
+        selectedPayment = method;
+        document.querySelectorAll('.payment-opt').forEach(opt => opt.classList.remove('active'));
+        el.classList.add('active');
+    }
+
+    // Build menu grid
+    function buildMenu() {
+        const grid = document.getElementById('menu-grid');
+        grid.innerHTML = MENU.map(p => `
+            <div class="menu-item">
+                <div class="menu-item-img" style="background:${p.color}20;">${p.emoji}</div>
+                <div class="menu-item-body">
+                    <div class="menu-item-name">${p.name}</div>
+                    <div class="menu-item-cat">${p.cat}</div>
+                    <div class="menu-item-footer">
+                        <div class="menu-item-price">₺${p.price.toFixed(2)}</div>
+                        <button class="btn-add" onclick="addToCart(${p.id})"><i class="ti ti-plus"></i></button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function addToCart(id) {
+        const item = MENU.find(m => m.id === id);
+        const existing = cart.find(c => c.id === id);
+        if (existing) existing.qty++;
+        else cart.push({ ...item, qty: 1 });
+        updateCartCount();
+        showToast(`${item.emoji} ${item.name} sepete eklendi!`, 'success');
+    }
+
+    function updateCartCount() {
+        const total = cart.reduce((s, c) => s + c.qty, 0);
+        document.getElementById('cart-count').textContent = total;
+        document.getElementById('cart-count2').textContent = total;
+    }
+
+    function openCartModal() {
+        const modal = document.getElementById('cart-modal');
+        const container = document.getElementById('cart-items');
+        const totalEl = document.getElementById('cart-total');
+        const payEl = document.getElementById('payment-selector');
+        const totalPrice = document.getElementById('cart-total-price');
+
+        if (cart.length === 0) {
+            container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:1.5rem;">Sepetiniz boş.</p>';
+            totalEl.style.display = 'none';
+            payEl.style.display = 'none';
+        } else {
+            container.innerHTML = cart.map(c => `
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span style="font-size:22px;">${c.emoji}</span>
+                        <div>
+                            <div style="font-size:0.9rem;font-weight:600;">${c.name}</div>
+                            <div style="font-size:0.78rem;color:var(--text-muted);">₺${c.price.toFixed(2)} x ${c.qty}</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span style="font-weight:700;color:#a78bfa;">₺${(c.price*c.qty).toFixed(2)}</span>
+                        <button onclick="removeFromCart(${c.id})" style="background:rgba(248,113,113,0.15);border:none;border-radius:6px;color:var(--danger);padding:4px 8px;cursor:pointer;"><i class="ti ti-trash" style="font-size:14px;"></i></button>
+                    </div>
+                </div>
+            `).join('');
+            const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+            totalEl.style.display = 'flex';
+            payEl.style.display = 'block';
+            totalPrice.textContent = `₺${total.toFixed(2)}`;
+        }
+
+        modal.classList.add('active');
+    }
+
+    function removeFromCart(id) {
+        cart = cart.filter(c => c.id !== id);
+        updateCartCount();
+        openCartModal(); // refresh
+    }
+
+    function closeCartModal() {
+        document.getElementById('cart-modal').classList.remove('active');
+    }
+
+    function placeOrder() {
+        if (cart.length === 0) return;
+        const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+        const names = cart.map(c => c.name).join(', ');
+
+        const currentPoints = parseInt(document.getElementById('stat-puan').textContent);
+
+        // Point Check
+        if (selectedPayment === 'Puan') {
+            if (currentPoints < total) {
+                showToast('⚠️ Puan bakiyeniz yetersiz!', 'warning');
+                return;
+            }
+            // Deduct points
+            const newPoints = currentPoints - Math.floor(total);
+            updateLoyaltyDisplay(newPoints);
+            showToast('✅ Sipariş Puan ile ödendi!', 'success');
+        } else {
+            // Earn points (10% of order)
+            const earned = Math.floor(total * 0.1);
+            updateLoyaltyDisplay(currentPoints + earned);
+            showToast('✅ Siparişiniz alındı! Hazırlanıyor...', 'success');
+        }
+
+        // Add to orders table
+        const tbody = document.getElementById('orders-body');
+        const homeTbody = document.getElementById('home-orders-body');
+        const id = 1050 + Math.floor(Math.random() * 50);
+        const date = new Date().toLocaleDateString('tr-TR');
+
+        const row = `<tr><td><strong>#${id}</strong></td><td>${names.substring(0, 30)}${names.length > 30 ? '...' : ''}</td><td>₺${total.toFixed(2)}</td><td>${selectedPayment}</td><td><span class="badge pending">Hazırlanıyor</span></td><td>${date}</td></tr>`;
+        tbody.insertAdjacentHTML('afterbegin', row);
+
+        const homeRow = `<tr><td><strong>#${id}</strong></td><td>${names.substring(0, 25)}${names.length > 25 ? '...' : ''}</td><td>₺${total.toFixed(2)}</td><td><span class="badge pending">Hazırlanıyor</span></td><td>${date}</td></tr>`;
+        homeTbody.insertAdjacentHTML('afterbegin', homeRow);
+
+        // Update stats
+        const stat = document.getElementById('stat-toplam');
+        stat.textContent = parseInt(stat.textContent) + 1;
+
+        cart = [];
+        updateCartCount();
+        closeCartModal();
+    }
+
+    function updateLoyaltyDisplay(newPoints) {
+        document.getElementById('stat-puan').textContent = newPoints;
+        document.getElementById('loyalty-points').innerHTML = `${newPoints} <span style="font-size:1rem;opacity:0.7;">puan</span>`;
+        document.querySelector('.progress-fill').style.width = Math.min(newPoints, 100) + '%';
+        
+        const nextAward = 100 - newPoints;
+        const sub = document.getElementById('stat-puan').parentElement.querySelector('.stat-sub');
+        if (sub) {
+            sub.textContent = nextAward > 0 ? `Bir sonraki ödüle ${nextAward} puan` : 'Ödül kazandınız!';
+        }
+    }
+
+    // ---- Navigation ----
+    function showSection(id, btn) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById('sec-' + id).classList.add('active');
+        if (btn) btn.classList.add('active');
+        document.getElementById('topbar-title').innerHTML = `${getTitleName(id)} <span>${new Date().toLocaleDateString('tr-TR')}</span>`;
+    }
+
+    function getTitleName(id) {
+        const map = { anasayfa: '👋 Hoş Geldiniz!', menu: '☕ Ürün Menüsü', siparislerim: '🧾 Siparişlerim', sadakat: '⭐ Sadakat Puanları', profil: '👤 Profilim' };
+        return map[id] || '';
+    }
+
+    // ---- User ----
+    function loadUser() {
+        const data = localStorage.getItem('loggedInUser');
+        const user = data ? JSON.parse(data) : { name: 'Misafir Müşteri', email: '' };
+        document.getElementById('sidebar-name').textContent = user.name.split(' ')[0];
+        document.getElementById('topbar-greeting').textContent = user.name;
+
+        // Avatar initials
+        const initials = user.name.split(' ').map(w => w[0]).join('').toUpperCase().substring(0, 2);
+        document.getElementById('sidebar-avatar').textContent = initials;
+
+        // Pre-fill profile
+        const parts = user.name.split(' ');
+        document.getElementById('prof-firstname').value = parts[0] || '';
+        document.getElementById('prof-lastname').value = parts.slice(1).join(' ') || '';
+        document.getElementById('prof-email').value = user.email || '';
+
+        // Adjust loyalty and stats based on user
+        const customerStats = {
+            'hatice.dogan@email.com': { puan: 42, toplam: 7, harcama: '₺480' },
+            'cansu.demir@email.com': { puan: 12, toplam: 1, harcama: '₺65' },
+        };
+        const st = customerStats[user.email] || { puan: 10, toplam: 2, harcama: '₺120' };
+        document.getElementById('stat-puan').textContent = st.puan;
+        document.getElementById('stat-toplam').textContent = st.toplam;
+        document.getElementById('stat-harcama').textContent = st.harcama;
+        document.getElementById('loyalty-points').innerHTML = `${st.puan} <span style="font-size:1rem;opacity:0.7;">puan</span>`;
+        document.querySelector('.progress-fill').style.width = Math.min(st.puan, 100) + '%';
+    }
+
+    function logout() {
+        localStorage.removeItem('loggedInUser');
+        window.location.href = 'giris.html';
+    }
+
+    function saveProfile() {
+        const fn = document.getElementById('prof-firstname').value;
+        const ln = document.getElementById('prof-lastname').value;
+        const data = localStorage.getItem('loggedInUser');
+        if (data) {
+            const user = JSON.parse(data);
+            user.name = `${fn} ${ln}`;
+            localStorage.setItem('loggedInUser', JSON.stringify(user));
+        }
+        showToast('✅ Profil bilgileri kaydedildi.', 'success');
+    }
+
+    function changePassword() {
+        const oldPass = document.getElementById('old-pass').value;
+        const newPass = document.getElementById('new-pass').value;
+        if (!oldPass || !newPass) { showToast('⚠️ Lütfen tüm alanları doldurun.', 'warning'); return; }
+        if (newPass.length < 6) { showToast('⚠️ Yeni şifre en az 6 karakter olmalıdır.', 'warning'); return; }
+        showToast('✅ Şifreniz güncellendi.', 'success');
+        document.getElementById('old-pass').value = '';
+        document.getElementById('new-pass').value = '';
+    }
+
+    // ---- Toast ----
+    let toastTimer;
+    function showToast(msg, type) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.style.display = 'flex';
+        toast.style.borderColor = type === 'success' ? 'rgba(74,222,128,0.3)' : 'rgba(251,191,36,0.3)';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 3000);
+    }
+
+    // ---- Init ----
+    loadUser();
+    buildMenu();
+</script>
+</body>
+</html>
